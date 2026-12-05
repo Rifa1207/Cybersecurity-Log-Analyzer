@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cybersecurity Log Analyzer</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--text:#e8eef8;--muted:#91a2bb;--line:#263650;--cyan:#53d6e8;--green:#48d597;--yellow:#f4c96b;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#142c46 0,#0b1220 42%);font-family:Inter,Arial,sans-serif;color:var(--text)}
+header{padding:24px max(20px,calc((100% - 1180px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--cyan)}.tag{color:var(--muted);font-size:12px;margin-top:5px}
+.wrap{max-width:1180px;margin:auto;padding:28px 20px 50px}.intro h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.intro p{color:var(--muted);margin:0 0 24px;line-height:1.6}
+.pill{display:inline-block;border:1px solid #285b63;color:var(--cyan);background:#102b38;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.card,.panel{background:linear-gradient(145deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 12px 30px #0002}
+.stat-label{color:var(--muted);font-size:12px}.stat-value{font-size:30px;font-weight:800;margin-top:9px}.stat-note{font-size:11px;color:var(--muted);margin-top:4px}
+.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}.panel h2{font-size:16px;margin:0 0 15px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+button,.upload-label{background:#17384a;color:var(--cyan);border:1px solid #286173;padding:10px 13px;border-radius:9px;font-weight:700;cursor:pointer;font-size:12px}
+button:hover,.upload-label:hover{filter:brightness(1.2)}button.secondary{background:#1b293d;color:var(--text);border-color:var(--line)}
+input[type=file]{display:none}textarea{width:100%;min-height:120px;background:#0a1424;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;resize:vertical;font:12px/1.6 ui-monospace,monospace}
+table{width:100%;border-collapse:collapse;font-size:12px}th{text-align:left;color:var(--muted);font-weight:600;padding:11px 8px;border-bottom:1px solid var(--line)}td{padding:12px 8px;border-bottom:1px solid #1e2b40}tr:last-child td{border:0}
+.level{padding:4px 7px;border-radius:6px;font-size:10px;font-weight:800}.high{background:#492331;color:#ff9aaa}.medium{background:#44391e;color:#f5d17b}.low{background:#173b34;color:#70e3b2}
+.alert{padding:12px;border:1px solid var(--line);border-radius:10px;margin:9px 0;background:#0e1929;font-size:12px;line-height:1.5}.alert strong{display:block;margin-bottom:3px}.muted{color:var(--muted)}.bar{height:8px;background:#24334a;border-radius:20px;overflow:hidden;margin:8px 0 14px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:20px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 10px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:420px){.stats{grid-template-columns:1fr 1fr}.stat-value{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">◈ <span>Cyber</span>Log Analyzer</div><div class="tag">DEFENSIVE SECURITY • CAPSTONE PROJECT</div></div><div class="pill">● LOCAL DEMO MODE</div></header>
+<main class="wrap">
+<section class="intro"><div class="pill">SECURITY MONITORING DASHBOARD</div><h1>Security Event Overview</h1><p>Review sample authentication logs, identify repeated failed logins, and understand potential security events. This demo runs in your browser and does not connect to external systems.</p></section>
+<section class="stats">
+<div class="card"><div class="stat-label">TOTAL LOG EVENTS</div><div class="stat-value" id="total">8</div><div class="stat-note">Events loaded</div></div>
+<div class="card"><div class="stat-label">FAILED LOGINS</div><div class="stat-value" id="failed">5</div><div class="stat-note">Authentication failures</div></div>
+<div class="card"><div class="stat-label">UNIQUE USERS</div><div class="stat-value" id="users">4</div><div class="stat-note">Usernames observed</div></div>
+<div class="card"><div class="stat-label">HIGH PRIORITY ALERTS</div><div class="stat-value" id="high">1</div><div class="stat-note">Rule-based findings</div></div>
+</section>
+<section class="layout">
+<div class="panel"><h2>Log Input & Analysis</h2><div class="toolbar"><label class="upload-label" for="file">Upload .txt log</label><input id="file" type="file" accept=".txt,.log,text/plain"><button id="analyze">Analyze Logs</button><button class="secondary" id="sample">Load Sample</button></div>
+<textarea id="logs" spellcheck="false">2026-12-05 08:01:12 user=rifa ip=192.0.2.10 status=SUCCESS
+2026-12-05 08:02:10 user=admin ip=198.51.100.23 status=FAILED
+2026-12-05 08:02:40 user=admin ip=198.51.100.23 status=FAILED
+2026-12-05 08:03:05 user=admin ip=198.51.100.23 status=FAILED
+2026-12-05 08:04:11 user=guest ip=203.0.113.8 status=FAILED
+2026-12-05 08:05:22 user=guest ip=203.0.113.8 status=FAILED
+2026-12-05 08:07:01 user=arun ip=192.0.2.12 status=SUCCESS
+2026-12-05 08:08:17 user=meena ip=192.0.2.14 status=SUCCESS</textarea>
+<p class="muted" style="font-size:11px;line-height:1.5">Expected format: date time user=NAME ip=ADDRESS status=SUCCESS/FAILED. Repeated failed attempts from one IP are flagged by a simple threshold rule.</p>
+</div>
+<div class="panel"><h2>Detection Summary</h2><div id="summary"></div><h2 style="margin-top:20px">Event Distribution</h2><div class="muted" style="font-size:12px">Successful logins <b id="successCount" style="float:right;color:var(--green)">3</b></div><div class="bar"><i id="successBar" style="width:37.5%"></i></div><div class="muted" style="font-size:12px">Failed logins <b id="failedCount" style="float:right;color:var(--red)">5</b></div><div class="bar"><i id="failedBar" style="width:62.5%;background:var(--red)"></i></div></div>
+</section>
+<section class="panel" style="margin-top:15px"><h2>Analyzed Events</h2><div style="overflow-x:auto"><table><thead><tr><th>TIME</th><th>USER</th><th>IP ADDRESS</th><th>STATUS</th><th>SEVERITY</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<footer>Cybersecurity Log Analyzer • Educational capstone prototype • Uses sample/local log data only</footer>
+</main>
+<script>
+const sample=`2026-12-05 08:01:12 user=rifa ip=192.0.2.10 status=SUCCESS
+2026-12-05 08:02:10 user=admin ip=198.51.100.23 status=FAILED
+2026-12-05 08:02:40 user=admin ip=198.51.100.23 status=FAILED
+2026-12-05 08:03:05 user=admin ip=198.51.100.23 status=FAILED
+2026-12-05 08:04:11 user=guest ip=203.0.113.8 status=FAILED
+2026-12-05 08:05:22 user=guest ip=203.0.113.8 status=FAILED
+2026-12-05 08:07:01 user=arun ip=192.0.2.12 status=SUCCESS
+2026-12-05 08:08:17 user=meena ip=192.0.2.14 status=SUCCESS`;
+const $=id=>document.getElementById(id);
+function analyze(){
+ const lines=$('logs').value.split(/\r?\n/).filter(x=>x.trim());
+ const events=lines.map(line=>{const user=(line.match(/user=([^\s]+)/i)||[])[1]||'unknown';const ip=(line.match(/ip=([^\s]+)/i)||[])[1]||'unknown';const status=((line.match(/status=([^\s]+)/i)||[])[1]||'UNKNOWN').toUpperCase();const time=line.slice(0,19);return {time,user,ip,status,line};});
+ const counts={};events.filter(e=>e.status==='FAILED').forEach(e=>counts[e.ip]=(counts[e.ip]||0)+1);
+ const highIPs=Object.keys(counts).filter(ip=>counts[ip]>=3);
+ $('total').textContent=events.length;$('failed').textContent=events.filter(e=>e.status==='FAILED').length;
+ $('users').textContent=new Set(events.map(e=>e.user)).size;$('high').textContent=highIPs.length;
+ const failed=events.filter(e=>e.status==='FAILED').length,success=events.filter(e=>e.status==='SUCCESS').length,den=Math.max(events.length,1);
+ $('successCount').textContent=success;$('failedCount').textContent=failed;
+ $('successBar').style.width=(success/den*100)+'%';$('failedBar').style.width=(failed/den*100)+'%';
+ $('rows').innerHTML=events.map(e=>{const sev=e.status==='FAILED'?(highIPs.includes(e.ip)?'HIGH':'MEDIUM'):'LOW';return `<tr><td>${escapeHtml(e.time)}</td><td>${escapeHtml(e.user)}</td><td>${escapeHtml(e.ip)}</td><td>${escapeHtml(e.status)}</td><td><span class="level ${sev.toLowerCase()}">${sev}</span></td></tr>`}).join('');
+ const alerts=highIPs.map(ip=>`<div class="alert"><strong style="color:var(--red)">HIGH • Repeated failed logins</strong>${escapeHtml(ip)} generated ${counts[ip]} failed attempts. Review the account and source logs.</div>`);
+ const other=failed?`<div class="alert"><strong style="color:var(--yellow)">MEDIUM • Failed authentication activity</strong>${failed} failed login event(s) found in the loaded data.</div>`:'<div class="alert"><strong style="color:var(--green)">LOW • No failed logins</strong>No failed authentication events found.</div>';
+ $('summary').innerHTML=alerts.join('')+other;
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('analyze').addEventListener('click',analyze);$('sample').addEventListener('click',()=>{$('logs').value=sample;analyze();});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f){const r=new FileReader();r.onload=()=>{$('logs').value=r.result;analyze();};r.readAsText(f);}});
+analyze();
+</script>
+</body></html>
